@@ -1,0 +1,1009 @@
+{
+  "info": {
+    "name": "Servicios públicos · microservicios desplegados",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "1) Cambie las tres variables *_url por las direcciones públicas HTTPS. 2) Obtenga el código: abra {{auth_url}}/api/auth/google en el navegador, inicie sesión y copie el código. 3) Pegue el código en la variable codigo_oauth y ejecute 'Canjear código'. 4) Ejecute las carpetas en orden: las pruebas guardan los identificadores creados. Cada carpeta mezcla casos correctos y casos de error (401, 400, 404, 409)."
+  },
+  "item": [
+    {
+      "name": "1 · Autenticación",
+      "item": [
+        {
+          "name": "GET / (activo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{auth_url}}/"
+            }
+          }
+        },
+        {
+          "name": "Perfil con token (correcto)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_url}}/api/auth/perfil"
+            },
+            "description": "Primero inicie sesión: abra {{auth_url}}/api/auth/google en el navegador, copie el código y úselo en 'Canjear código'. Con eso se llena {{token}}."
+          }
+        },
+        {
+          "name": "Canjear código por JWT (correcto)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_url}}/api/auth/oauth/token"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigo_oauth}}\"\n}"
+            },
+            "description": "Defina la variable de colección codigo_oauth con el código que muestra el navegador (vence en 5 minutos y sirve una sola vez)."
+          }
+        },
+        {
+          "name": "ERROR 401 · perfil sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{auth_url}}/api/auth/perfil"
+            }
+          }
+        },
+        {
+          "name": "ERROR 401 · código inválido o ya usado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_url}}/api/auth/oauth/token"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"codigo-falso\"\n}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 400 · falta el código",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_url}}/api/auth/oauth/token"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 404 · ruta inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 404', () => pm.response.to.have.status(404));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{auth_url}}/api/auth/no-existe"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 · Servicios públicos",
+      "item": [
+        {
+          "name": "GET / (activo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servicios_url}}/"
+            }
+          }
+        },
+        {
+          "name": "Crear cliente (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('cliente_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"{{documento_prueba}}\",\n  \"nombre\": \"Cliente Prueba Ficticio\",\n  \"correo\": \"prueba.ficticia@example.com\",\n  \"telefono\": \"3000000000\",\n  \"direccion\": \"Calle 1 # 2-3\",\n  \"ciudad\": \"Medellín\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar clientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes"
+            }
+          }
+        },
+        {
+          "name": "Editar cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes/{{cliente_id}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"3009999999\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear servicio contratado (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('servicio_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/servicios"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": \"{{cliente_id}}\",\n  \"tipo\": \"Acueducto\",\n  \"direccion\": \"Calle 1 # 2-3\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registrar consumo (201, trae el clima de Open-Meteo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('consumo_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/consumos"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"servicio_id\": \"{{servicio_id}}\",\n  \"periodo\": \"2026-09\",\n  \"lectura_anterior\": 10,\n  \"lectura_actual\": 25.5\n}"
+            }
+          }
+        },
+        {
+          "name": "Generar factura (201, valor calculado en el servidor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('factura_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/facturas"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumo_id\": \"{{consumo_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Marcar factura como pagada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/facturas/{{factura_id}}/pagar"
+            }
+          }
+        },
+        {
+          "name": "Crear PQRS (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pqrs_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/pqrs"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": \"{{cliente_id}}\",\n  \"tipo\": \"Reclamo\",\n  \"asunto\": \"Prueba de reclamo\",\n  \"descripcion\": \"Descripción ficticia para pruebas.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Responder PQRS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/pqrs/{{pqrs_id}}/responder"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"respuesta\": \"Respuesta de prueba.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 401 · sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes"
+            }
+          }
+        },
+        {
+          "name": "ERROR 400 · cliente inválido (correo mal formado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"{{documento_prueba}}9\",\n  \"nombre\": \"Cliente Prueba Ficticio\",\n  \"correo\": \"no-es-correo\",\n  \"telefono\": \"3000000000\",\n  \"direccion\": \"Calle 1 # 2-3\",\n  \"ciudad\": \"Medellín\"\n}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 400 · cliente_id inexistente en el cuerpo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/servicios"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": 99999999,\n  \"tipo\": \"Gas\",\n  \"direccion\": \"x\"\n}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 404 · cliente inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 404', () => pm.response.to.have.status(404));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes/99999999"
+            }
+          }
+        },
+        {
+          "name": "ERROR 409 · documento duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 409', () => pm.response.to.have.status(409));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"{{documento_prueba}}\",\n  \"nombre\": \"Cliente Prueba Ficticio\",\n  \"correo\": \"prueba.ficticia@example.com\",\n  \"telefono\": \"3000000000\",\n  \"direccion\": \"Calle 1 # 2-3\",\n  \"ciudad\": \"Medellín\"\n}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 409 · servicio duplicado del mismo tipo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 409', () => pm.response.to.have.status(409));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/servicios"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": \"{{cliente_id}}\",\n  \"tipo\": \"Acueducto\",\n  \"direccion\": \"Calle 1 # 2-3\"\n}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 409 · consumo facturado no se modifica",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 409', () => pm.response.to.have.status(409));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/consumos/{{consumo_id}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lectura_actual\": 30\n}"
+            }
+          }
+        },
+        {
+          "name": "ERROR 400 · JSON inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{servicios_url}}/api/clientes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{esto no es json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 · Reportes e IA",
+      "item": [
+        {
+          "name": "GET / (activo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportes_url}}/"
+            }
+          }
+        },
+        {
+          "name": "PDF · factura",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/factura/{{factura_id}}"
+            }
+          }
+        },
+        {
+          "name": "PDF · historial de consumos del cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/consumos/{{cliente_id}}"
+            }
+          }
+        },
+        {
+          "name": "PDF · PQRS (con borradores de IA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/pqrs"
+            }
+          }
+        },
+        {
+          "name": "ERROR 401 · reporte sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/pqrs"
+            }
+          }
+        },
+        {
+          "name": "ERROR 400 · identificador inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/factura/abc"
+            }
+          }
+        },
+        {
+          "name": "ERROR 404 · factura inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 404', () => pm.response.to.have.status(404));",
+                  "pm.test('El error no expone SQL ni traza', () => { const t = pm.response.text(); pm.expect(t).to.not.match(/SELECT|INSERT|at \\w+.*\\.js|node_modules/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/factura/99999999"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_url",
+      "value": "https://CAMBIAR-autenticacion.onrender.com"
+    },
+    {
+      "key": "servicios_url",
+      "value": "https://CAMBIAR-servicios.onrender.com"
+    },
+    {
+      "key": "reportes_url",
+      "value": "https://CAMBIAR-reportes.onrender.com"
+    },
+    {
+      "key": "codigo_oauth",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "documento_prueba",
+      "value": "7000001"
+    },
+    {
+      "key": "cliente_id",
+      "value": ""
+    },
+    {
+      "key": "servicio_id",
+      "value": ""
+    },
+    {
+      "key": "consumo_id",
+      "value": ""
+    },
+    {
+      "key": "factura_id",
+      "value": ""
+    },
+    {
+      "key": "pqrs_id",
+      "value": ""
+    }
+  ]
+}
