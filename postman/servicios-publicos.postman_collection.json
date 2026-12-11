@@ -963,15 +963,15 @@
   "variable": [
     {
       "key": "auth_url",
-      "value": "https://CAMBIAR-autenticacion.onrender.com"
+      "value": "https://sp-autenticacion.onrender.com"
     },
     {
       "key": "servicios_url",
-      "value": "https://CAMBIAR-servicios.onrender.com"
+      "value": "https://sp-servicios.onrender.com"
     },
     {
       "key": "reportes_url",
-      "value": "https://CAMBIAR-reportes.onrender.com"
+      "value": "https://sp-reportes.onrender.com"
     },
     {
       "key": "codigo_oauth",

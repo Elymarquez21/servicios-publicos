@@ -37,10 +37,10 @@ flowchart LR
 
 | Componente | Rama | Plataforma | Dirección pública |
 |---|---|---|---|
-| Autenticación | `srv-autenticacion` | Render / Vercel | https://CAMBIAR-autenticacion |
-| Servicios públicos | `srv-servicios` | Render / Vercel | https://CAMBIAR-servicios |
-| Reportes e IA | `srv-reportes` | Render / Vercel | https://CAMBIAR-reportes |
-| Frontend React | `frontend-react` | Vercel | https://CAMBIAR-frontend |
+| Autenticación | `srv-autenticacion` | Render | https://sp-autenticacion.onrender.com |
+| Servicios públicos | `srv-servicios` | Render | https://sp-servicios.onrender.com |
+| Reportes e IA | `srv-reportes` | Render | https://sp-reportes.onrender.com |
+| Frontend React | `frontend-react` | Vercel | https://servicios-publicos.vercel.app |
 
 ## Variables de entorno
 
